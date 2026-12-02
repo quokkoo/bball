@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c3a2b">
+<title>Waterloo Park Hoops</title>
+<style>
+/* ====== Theme ====== */
+:root{
+  --bg:#0c3a2b; --bg2:#0f4433; --card:#145239; --card2:#186044;
+  --line:rgba(255,255,255,.16); --text:#f3f8f4; --muted:#a9c7b8;
+  --orange:#ff7a1a; --orange2:#ff9b4f; --neon:#b6ff3b; --red:#ff6b6b;
+  --gold:#ffd447; --silver:#dfe7ec; --bronze:#e39a5e;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-text-size-adjust:100%}
+body{min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+
+/* ====== Header with court-line decoration ====== */
+header{position:relative;overflow:hidden;background:var(--bg2);border-bottom:2px solid var(--line)}
+header svg.court{position:absolute;inset:0;width:100%;height:100%;opacity:.22;pointer-events:none}
+.hdr{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 14px 14px;max-width:520px;margin:0 auto}
+.brand h1{margin:0;font-size:22px;letter-spacing:.3px}
+.brand h1 span{color:var(--orange)}
+@media(max-width:400px){.brand h1{font-size:18px}.langbtn{padding:7px 11px}}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.langbtn{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+
+/* ====== Generic ====== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.h2{font-size:18px;font-weight:800;margin:18px 0 6px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:0 18px;border-radius:14px;font-size:18px;font-weight:800}
+.btn-orange{background:var(--orange);color:#1b0d02}
+.btn-orange:active{background:var(--orange2)}
+.btn-ghost{background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.btn-leave{background:transparent;border:2px solid var(--orange);color:var(--orange)}
+.btn-block{width:100%}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+
+/* ====== Date strip ====== */
+.strip{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.day{flex:0 0 auto;min-width:74px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.day .dw{font-size:13px;color:var(--muted);font-weight:700}
+.day .dn{font-size:24px;font-weight:900;line-height:1.1}
+.day .dc{font-size:12px;color:var(--muted)}
+.day .chal{margin-top:3px;font-size:9.5px;line-height:1.15;font-weight:800;background:var(--orange);color:#1b0d02;border-radius:6px;padding:2px 4px;max-width:70px;text-align:center}
+.day.sel{background:var(--orange);border-color:var(--orange);color:#1b0d02}
+.day.sel .dw,.day.sel .dc{color:#3a1a03}
+.day.sel .chal{background:#1b0d02;color:var(--orange)}
+
+/* ====== Day summary ====== */
+.daybar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+.daytitle{font-size:20px;font-weight:900}
+.wx{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--text);background:rgba(0,0,0,.2);padding:6px 10px;border-radius:12px}
+.wx .ic{font-size:20px}
+.banner{background:linear-gradient(90deg,rgba(255,122,26,.25),rgba(255,122,26,.08));border:1px solid rgba(255,122,26,.6);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:15px;font-weight:600}
+
+/* ====== Slot cards ====== */
+.slot{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;position:relative}
+.slot.on,.slot.full{border-color:var(--neon);box-shadow:0 0 0 1px rgba(182,255,59,.25),0 6px 22px rgba(182,255,59,.12)}
+.slot-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.time{font-size:22px;font-weight:900}
+.tag{font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.tag.need{background:rgba(255,255,255,.12);color:var(--text)}
+.tag.almost{background:var(--orange);color:#1b0d02}
+.tag.on,.tag.full{background:var(--neon);color:#132a03}
+.tag.ended{background:rgba(0,0,0,.3);color:var(--muted)}
+.count{margin-top:8px;font-size:15px;color:var(--muted)}
+.count b{font-size:44px;line-height:1;color:var(--text);font-weight:900}
+.count .of{font-size:24px;font-weight:800;color:var(--muted)}
+.bar{height:12px;border-radius:999px;background:rgba(0,0,0,.3);overflow:hidden;margin:10px 0 8px}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--orange);transition:width .35s}
+.slot.on .bar i,.slot.full .bar i{background:var(--neon)}
+.slotwx{font-size:14px;color:var(--muted);margin-bottom:8px}
+.hint{font-size:14px;font-weight:700;color:var(--orange2);margin:6px 0 2px}
+.slot.on .hint,.slot.full .hint{color:var(--neon)}
+.avatars{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;min-height:38px;align-items:center}
+.av{position:relative;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#10241a;flex:0 0 auto;border:2px solid rgba(255,255,255,.7)}
+.av.me{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange)}
+.av .eb{position:absolute;right:-6px;bottom:-5px;font-size:14px;line-height:1}
+.av.more{background:rgba(255,255,255,.15);color:var(--text);font-size:13px}
+.nobody{color:var(--muted);font-size:14px}
+.actions{display:flex;gap:10px;margin-top:12px}
+.actions .main{flex:1}
+.youin{font-size:13px;font-weight:800;color:var(--neon);margin-left:6px}
+
+/* ====== Leaderboard ====== */
+.tabs{display:flex;background:rgba(0,0,0,.25);border-radius:14px;padding:4px;margin:14px 0}
+.tabs button{flex:1;min-height:44px;border-radius:11px;font-weight:800;font-size:16px;background:transparent;color:var(--muted)}
+.tabs button.sel{background:var(--orange);color:#1b0d02}
+.lb{list-style:none;margin:0;padding:0}
+.lb li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
+.lb .rk{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:rgba(0,0,0,.25);flex:0 0 auto}
+.lb li.r1 .rk{background:var(--gold);color:#3b2a00}
+.lb li.r2 .rk{background:var(--silver);color:#26323a}
+.lb li.r3 .rk{background:var(--bronze);color:#3a1d05}
+.lb li.r1{border-color:var(--gold)} .lb li.r2{border-color:var(--silver)} .lb li.r3{border-color:var(--bronze)}
+.lb li.me{background:var(--card2);box-shadow:inset 0 0 0 2px var(--orange)}
+.lb .nm{font-weight:800;font-size:16px;word-break:break-word}
+.lb .sub{font-size:13px;color:var(--muted)}
+.lb .pts{font-size:22px;font-weight:900;text-align:right}
+.lb .pts small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.youtag{font-size:11px;background:var(--orange);color:#1b0d02;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.rules li{margin:6px 0}
+
+/* ====== Me ====== */
+.mehead{display:flex;align-items:center;gap:14px}
+.mehead .av{width:64px;height:64px;font-size:28px}
+.mename{font-size:22px;font-weight:900;word-break:break-word}
+.rankpill{display:inline-block;margin-top:4px;padding:4px 10px;border-radius:999px;background:var(--orange);color:#1b0d02;font-weight:800;font-size:13px}
+.bigpts{font-size:52px;font-weight:900;line-height:1;margin-top:14px}
+.bigpts small{font-size:16px;color:var(--muted);font-weight:700;margin-left:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:rgba(0,0,0,.2);border-radius:14px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:26px;font-weight:900}
+.stat span{font-size:12px;color:var(--muted)}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist li:last-child{border-bottom:0}
+.hist .why{font-size:15px;font-weight:600}
+.hist .when{font-size:12px;color:var(--muted)}
+.hist .p{font-weight:900;font-size:17px;white-space:nowrap}
+.hist .p.pos{color:var(--neon)} .hist .p.neg{color:var(--orange2)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;min-height:48px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-weight:800;font-size:16px}
+.seg button.sel{background:var(--orange);color:#1b0d02;border-color:var(--orange)}
+
+/* ====== Bottom nav ====== */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:#082b20;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav.bottom .in{max-width:520px;margin:0 auto;display:flex}
+nav.bottom button{flex:1;background:transparent;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-weight:700;font-size:13px}
+nav.bottom button .i{font-size:24px;line-height:1}
+nav.bottom button.sel{color:var(--orange)}
+
+/* ====== Toast / Modal / Celebration ====== */
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:#06231a;border:1px solid var(--neon);color:var(--text);padding:12px 16px;border-radius:14px;font-weight:700;font-size:15px;z-index:40;max-width:min(92vw,480px);text-align:center;transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+@media(min-height:560px){.modal-bg{align-items:center}}
+.modal{width:100%;max-width:440px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:18px}
+.modal h3{margin:0 0 10px;font-size:20px}
+.modal input,.modal textarea{width:100%;font:inherit;font-size:18px;padding:14px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.25);color:var(--text);outline:none}
+.modal input:focus{border-color:var(--orange)}
+.modal textarea{font-size:14px;min-height:180px;resize:vertical}
+.modal .err{color:var(--orange2);font-size:14px;min-height:20px;margin-top:6px}
+.modal .acts{display:flex;gap:10px;margin-top:12px}
+.modal .acts .btn{flex:1}
+.celebrate{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(6,30,22,.75);overflow:hidden}
+.celebrate .box{text-align:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.celebrate .big{font-size:64px}
+.celebrate .t1{font-size:28px;font-weight:900;color:var(--neon);margin-top:6px;padding:0 16px}
+.celebrate .t2{font-size:17px;font-weight:700;margin-top:6px}
+.confetti{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin:18px 0 6px}
+</style>
+</head>
+<body>
+
+<header>
+  <!-- Simple court lines (half court) as decoration -->
+  <svg class="court" viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="2">
+      <rect x="4" y="4" width="392" height="112" rx="2"/>
+      <line x1="200" y1="4" x2="200" y2="116"/>
+      <circle cx="200" cy="60" r="22"/>
+      <rect x="4" y="38" width="62" height="44"/>
+      <path d="M4 14 H34 A90 90 0 0 1 34 106 H4"/>
+      <rect x="334" y="38" width="62" height="44"/>
+      <path d="M396 14 H366 A90 90 0 0 0 366 106 H396"/>
+    </g>
+  </svg>
+  <div class="hdr">
+    <div class="brand">
+      <h1>🏀 Waterloo Park <span>Hoops</span></h1>
+      <p id="subtitle"></p>
+    </div>
+    <button class="langbtn" id="langBtn" type="button"></button>
+  </div>
+</header>
+
+<main class="wrap" id="view"></main>
+
+<nav class="bottom">
+  <div class="in">
+    <button type="button" data-tab="home"><span class="i">🏀</span><span data-i18n="navHome"></span></button>
+    <button type="button" data-tab="board"><span class="i">🏆</span><span data-i18n="navBoard"></span></button>
+    <button type="button" data-tab="me"><span class="i">👤</span><span data-i18n="navMe"></span></button>
+  </div>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   CONFIG
+   DEMO_MODE = true  → local demo players & fake signups (this device only, never touches Firestore)
+   DEMO_MODE = false → real use. With FIREBASE filled in, signups are shared by everyone via Firestore.
+   ===================================================================== */
+const DEMO_MODE = false;
+const FIREBASE = {
+  apiKey: '',      // Firebase console → Project settings → Your apps → Web app → apiKey
+  projectId: ''    // e.g. 'waterloo-hoops'
+};
+const REMOTE = !DEMO_MODE && !!(FIREBASE.apiKey && FIREBASE.projectId);
+
+/* =====================================================================
+   i18n — every UI string lives here
+   ===================================================================== */
+const I18N = {
+  en: {
+    langBtn: '中文', subtitle: 'Marsfield · Free court · Daily 4–7 PM',
+    navHome: 'Home', navBoard: 'Leaders', navMe: 'Me',
+    today: 'Today', workdayChallenge: 'Workday Challenge',
+    challengeBanner: '⚡ Workday Challenge: nobody has signed up yet. Be the first — early birds get bonus points!',
+    afternoon: 'Afternoon', weatherLoading: 'Loading weather…', weatherNA: 'Weather unavailable', rain: 'rain',
+    join: 'Join', leave: 'Leave', share: 'Share', ended: 'Ended', youIn: "✓ You're in",
+    st_need: 'Need Players', st_almost: 'Almost There', st_on: 'Game On ✅', st_full: 'Full Court 🔥',
+    hint_need: 'Need {n} more for Game On', hint_on: 'Game on! {n} more for Full Court',
+    hint_full: 'Full court — extra players can rotate in', nobody: 'No one yet — be the first!',
+    joined: 'joined',
+    nameTitle: 'What should we call you?', nameHint: 'Your nickname is shown to other players.',
+    namePh: 'Nickname', save: 'Save', cancel: 'Cancel', nameErr: 'Please enter 1–16 characters.',
+    toastJoin: '+{n} pts · {why}', toastLeft: 'You left this game. Join points returned ({n}).',
+    toastLeft0: 'You left this game.', dup: "You're already in this game.",
+    copied: 'Copied! Paste it into WhatsApp / WeChat.', copyFail: "Couldn't copy automatically — copy the text below.",
+    copyTitle: 'Message to share', close: 'Close',
+    celebrate1: 'You started the game!', celebrate2: '6 players — Game On! +5 pts',
+    w_join: 'Join', w_workday: 'Workday', w_early: 'Early Bird', w_starter: 'Started game',
+    boardTitle: 'Leaderboard', tabWeek: 'This Week', tabAll: 'All Time', you: 'You', pts: 'pts',
+    emptyWeek: 'No points this week yet. Join a game to get on the board!',
+    rulesTitle: 'How to earn points',
+    rules: ['Join a game: +5', 'Workday game (Mon–Fri): +5 extra', '🐦 First 3 to join a game: +3',
+            '🏁 Be the 6th player who makes it Game On: +5', 'Leaving a game returns that game\'s join points — no other penalties'],
+    noName: 'Set a nickname to start earning points.', setName: 'Set nickname', edit: 'Edit',
+    toNext: '{n} pts to {rank}', maxRank: 'Top rank reached! 👑',
+    games: 'Games joined', workdays: 'Workday games', weekPts: 'Pts this week',
+    recent: 'Recent points', noRecent: 'No points yet — join a game!',
+    settings: 'Settings', language: 'Language', reset: 'Reset demo data',
+    resetTitle: 'Reset demo data?', resetBody: 'This clears all signups and points on this device and reloads the demo players. Your nickname is kept.',
+    confirm: 'Reset', resetDone: 'Demo data reset.',
+    localNote: 'Data is saved only in this browser on this device — it does not sync between phones.',
+    sharedNote: 'Signups are shared live with everyone who opens this link.',
+    demoNote: 'Demo mode — sample players, saved on this device only.',
+    loading: 'Loading games…', loadErr: "Couldn't load games. Check your connection.", retry: 'Try again',
+    netErr: 'Network problem — please try again.',
+    r_join: 'Joined {s}', r_workday: 'Workday bonus · {s}', r_early: '🐦 Early Bird · {s}',
+    r_starter: '🏁 Started the game · {s}', r_refund: 'Left {s} · join points returned', r_seed: 'Earlier games',
+    sh_joined: '{c} / 8 joined', sh_need: ' — need {n} more for Game On!', sh_on: ' — Game On! ✅', sh_full: ' — Full Court 🔥',
+    sh_wx: '{t}°C, {p}% rain', sh_link: 'Join here:',
+    ranks: ['Rookie', 'Hooper', 'Starter', 'All-Star', 'MVP'],
+    days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+  },
+  zh: {
+    langBtn: 'EN', subtitle: 'Marsfield · 免费球场 · 每天下午 4–7 点',
+    navHome: '首页', navBoard: '排行榜', navMe: '我的',
+    today: '今天', workdayChallenge: '工作日挑战',
+    challengeBanner: '⚡ 工作日挑战：今天还没人报名。抢先报名可拿额外积分！',
+    afternoon: '下午', weatherLoading: '天气加载中…', weatherNA: '天气暂不可用', rain: '降雨',
+    join: '报名', leave: '取消报名', share: '分享', ended: '已结束', youIn: '✓ 你已报名',
+    st_need: '缺人', st_almost: '快成局', st_on: '成局 ✅', st_full: '满场 🔥',
+    hint_need: '再来 {n} 人就成局', hint_on: '已成局！再来 {n} 人满场',
+    hint_full: '满场了，多来的可以轮换上场', nobody: '还没人报名，来当第一个！',
+    joined: '已报名',
+    nameTitle: '怎么称呼你？', nameHint: '昵称会显示给其他球友。',
+    namePh: '昵称', save: '保存', cancel: '取消', nameErr: '请输入 1–16 个字符。',
+    toastJoin: '+{n} 分 · {why}', toastLeft: '已取消报名，退回该场报名分（{n}）。',
+    toastLeft0: '已取消报名。', dup: '你已经报名这一场了。',
+    copied: '已复制！粘贴到 WhatsApp / 微信群即可。', copyFail: '无法自动复制，请手动复制下面的文字。',
+    copyTitle: '分享文案', close: '关闭',
+    celebrate1: '是你让这场成局了！', celebrate2: '6 人到齐 — 开打！+5 分',
+    w_join: '报名', w_workday: '工作日', w_early: '早鸟', w_starter: '成局功臣',
+    boardTitle: '排行榜', tabWeek: '本周', tabAll: '全部', you: '我', pts: '分',
+    emptyWeek: '本周还没有积分，报名一场就能上榜！',
+    rulesTitle: '积分规则',
+    rules: ['报名一场：+5', '工作日（周一至周五）报名：额外 +5', '🐦 每场前 3 名报名：+3',
+            '🏁 第 6 位报名、让这场成局：+5', '取消报名只退回该场报名分，不额外扣分'],
+    noName: '设置昵称后即可开始攒积分。', setName: '设置昵称', edit: '修改',
+    toNext: '再得 {n} 分升到 {rank}', maxRank: '已达最高段位！👑',
+    games: '参加场次', workdays: '工作日场次', weekPts: '本周积分',
+    recent: '最近积分', noRecent: '还没有积分，去报名吧！',
+    settings: '设置', language: '语言', reset: '重置演示数据',
+    resetTitle: '重置演示数据？', resetBody: '将清空本机上所有报名和积分，并重新载入演示球友。你的昵称会保留。',
+    confirm: '重置', resetDone: '演示数据已重置。',
+    localNote: '数据只保存在本机浏览器中，不同手机之间不会同步。',
+    sharedNote: '报名数据实时共享，所有打开这个链接的人都能看到。',
+    demoNote: '演示模式：示例球友，仅保存在本机。',
+    loading: '正在加载…', loadErr: '加载失败，请检查网络。', retry: '重试',
+    netErr: '网络有问题，请再试一次。',
+    r_join: '报名 {s}', r_workday: '工作日奖励 · {s}', r_early: '🐦 早鸟 · {s}',
+    r_starter: '🏁 让比赛成局 · {s}', r_refund: '取消 {s} · 退回报名分', r_seed: '往期比赛',
+    sh_joined: '已报名 {c} / 8', sh_need: ' — 还差 {n} 人成局！', sh_on: ' — 已成局 ✅', sh_full: ' — 满场 🔥',
+    sh_wx: '{t}°C，降雨 {p}%', sh_link: '报名链接：',
+    ranks: ['新秀', '球友', '首发', '全明星', 'MVP'],
+    days: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
+    months: []
+  }
+};
+
+/* =====================================================================
+   Small helpers
+   ===================================================================== */
+const SLOTS = [16, 17, 18];           // 4PM, 5PM, 6PM
+const CAP = 8;                        // "full court" number shown as x / 8
+const RANK_MIN = [0, 50, 150, 300, 600];
+
+const UI = { lang: 'en', tab: 'home', day: null, boardTab: 'week', ready: false, loadError: false, busy: null };
+const modeNote = () => t(DEMO_MODE ? 'demoNote' : REMOTE ? 'sharedNote' : 'localNote');
+
+function t(key, vars) {
+  const L = I18N[UI.lang] || I18N.en;
+  let s = (key in L) ? L[key] : (key in I18N.en ? I18N.en[key] : key);
+  if (vars && typeof s === 'string') for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+  return s;
+}
+// Escape any user-supplied text before it goes into innerHTML (XSS protection)
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const pad = n => String(n).padStart(2, '0');
+const dateKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+function parseKey(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
+const sessKey = (dk, h) => dk + '|' + h;
+const isWorkday = dk => { const w = parseKey(dk).getDay(); return w >= 1 && w <= 5; };
+function next7() {
+  const base = new Date(); base.setHours(0, 0, 0, 0);
+  return Array.from({ length: 7 }, (_, i) => { const d = new Date(base); d.setDate(base.getDate() + i); return dateKey(d); });
+}
+function slotEnded(dk, h) { const d = parseKey(dk); d.setHours(h + 1, 0, 0, 0); return Date.now() >= d.getTime(); }
+function weekStartTs() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+// Date / time formatting
+function fmtDate(dk) {
+  const d = parseKey(dk), L = I18N[UI.lang];
+  return UI.lang === 'zh'
+    ? (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + L.days[d.getDay()]
+    : L.days[d.getDay()] + ' ' + d.getDate() + ' ' + L.months[d.getMonth()];
+}
+function fmtHour(h) { return UI.lang === 'zh' ? '下午' + (h - 12) + ':00' : (h - 12) + ':00 PM'; }
+function fmtRange(h) { return UI.lang === 'zh' ? '下午 ' + (h - 12) + '–' + (h - 11) + ' 点' : (h - 12) + '–' + (h - 11) + ' PM'; }
+function fmtSess(sk) { if (!sk) return ''; const [dk, h] = sk.split('|'); return fmtDate(dk) + ' ' + fmtHour(+h); }
+function fmtTs(ts) {
+  const d = new Date(ts), tm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  return UI.lang === 'zh' ? (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + tm
+                          : d.getDate() + ' ' + I18N.en.months[d.getMonth()] + ' ' + tm;
+}
+
+// Initial-letter avatar with a stable colour per player
+const AV_COLORS = ['#ffb37a', '#b6ff3b', '#7ad7ff', '#ffd447', '#ff9ec4', '#c3a6ff', '#8ff0c3', '#ffcf9e'];
+function avatar(p, extraCls, badge) {
+  const name = (p && p.name) || '?';
+  let h = 0; for (const ch of name) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  const initial = Array.from(name.trim())[0] || '?';
+  return '<span class="av ' + (extraCls || '') + '" style="background:' + AV_COLORS[h % AV_COLORS.length] + '" title="' + esc(name) + '">'
+    + esc(initial.toUpperCase()) + (badge ? '<span class="eb">' + badge + '</span>' : '') + '</span>';
+}
+
+/* =====================================================================
+   Firestore REST helpers (no SDK, no CDN). Only used when REMOTE is true.
+   ===================================================================== */
+const FS = {
+  base() { return 'https://firestore.googleapis.com/v1/projects/' + FIREBASE.projectId + '/databases/(default)/documents'; },
+  docName(path) { return 'projects/' + FIREBASE.projectId + '/databases/(default)/documents/' + path; },
+  enc(v) {
+    if (v === null || v === undefined) return { nullValue: null };
+    if (Array.isArray(v)) return { arrayValue: { values: v.map(FS.enc) } };
+    switch (typeof v) {
+      case 'string': return { stringValue: v };
+      case 'boolean': return { booleanValue: v };
+      case 'number': return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+      case 'object': return { mapValue: { fields: FS.encFields(v) } };
+    }
+    return { nullValue: null };
+  },
+  encFields(o) { const f = {}; for (const k in o) if (o[k] !== undefined) f[k] = FS.enc(o[k]); return f; },
+  dec(v) {
+    if (!v || typeof v !== 'object') return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return v.doubleValue;
+    if ('booleanValue' in v) return v.booleanValue;
+    if ('arrayValue' in v) return (v.arrayValue.values || []).map(FS.dec);
+    if ('mapValue' in v) return FS.decFields(v.mapValue.fields || {});
+    return null;
+  },
+  decFields(f) { const o = {}; for (const k in f) o[k] = FS.dec(f[k]); return o; },
+  async req(path, opts, needAuth) {
+    const tok = await Auth.token(!!needAuth);
+    const headers = { 'Content-Type': 'application/json' };
+    if (tok) headers.Authorization = 'Bearer ' + tok;
+    const r = await fetch(FS.base() + path, { ...(opts || {}), headers });
+    if (!r.ok) {
+      const e = new Error('Firestore ' + r.status); e.status = r.status;
+      try { e.body = await r.json(); } catch (_) { /* ignore */ }
+      throw e;
+    }
+    return r.json();
+  }
+};
+
+/* Anonymous Firebase Auth via REST: each phone gets a stable anonymous uid */
+const Auth = {
+  KEY: 'wph_auth',
+  get() { try { return JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { return null; } },
+  set(a) { try { localStorage.setItem(this.KEY, JSON.stringify(a)); } catch (e) { /* ignore */ } },
+  uid() { const a = this.get(); return a && a.uid ? a.uid : null; },
+  async token(create) {
+    let a = this.get();
+    if (a && a.idToken && a.exp > Date.now() + 60000) return a.idToken;
+    if (a && a.refreshToken) {
+      const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FIREBASE.apiKey, {
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.refreshToken) });
+      if (r.ok) {
+        const j = await r.json();
+        a = { uid: j.user_id, idToken: j.id_token, refreshToken: j.refresh_token, exp: Date.now() + Number(j.expires_in) * 1000 };
+        this.set(a); return a.idToken;
+      }
+    }
+    if (!create) return null;
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + FIREBASE.apiKey, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) });
+    if (!r.ok) throw new Error('Auth ' + r.status);
+    const j = await r.json();
+    a = { uid: j.localId, idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + Number(j.expiresIn) * 1000 };
+    this.set(a); return a.idToken;
+  }
+};
+
+/* =====================================================================
+   DataStore — the ONLY place that reads/writes persistent data.
+   Keeps an in-memory cache (sync reads for rendering). Writes go to:
+     - localStorage (DEMO_MODE or no Firebase config), or
+     - Firestore (REMOTE), as an optimistic transaction with retry.
+   Firestore layout:
+     sessions/{YYYY-MM-DD_HH}: { date, hour, signups:[uid], joinedAt:{uid:ts}, early:[uid], starter }
+     players/{uid}:            { name, ledger:[{id, sk, type, pts, ts}] }
+   ===================================================================== */
+const DataStore = (() => {
+  const KEY = DEMO_MODE ? 'wph_demo_v1' : 'wph_data_v1', LANG_KEY = 'wph_lang';
+  let state = null, memFallback = {};
+
+  const blank = () => ({ version: 1, meId: null, players: {}, signups: {}, meta: {}, ledger: [], versions: {} });
+  const isValid = s => s && typeof s === 'object' && s.players && typeof s.players === 'object'
+    && s.signups && typeof s.signups === 'object' && s.meta && typeof s.meta === 'object' && Array.isArray(s.ledger);
+  function rawGet(k) { try { return localStorage.getItem(k); } catch (e) { return memFallback[k] ?? null; } }
+  function rawSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { memFallback[k] = v; } }
+
+  /* ---------- local mode ---------- */
+  function loadLocal() {
+    let s = null;
+    try { const raw = rawGet(KEY); if (raw) s = JSON.parse(raw); } catch (e) { console.warn('Stored data corrupted, starting fresh', e); }
+    if (!isValid(s)) { state = blank(); return false; }
+    state = s; state.versions = {};
+    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 60); const ck = dateKey(cutoff);
+    for (const k of Object.keys(state.signups)) if (k.split('|')[0] < ck) { delete state.signups[k]; delete state.meta[k]; }
+    return true;
+  }
+  function saveLocal() { if (!REMOTE) { try { rawSet(KEY, JSON.stringify(state)); } catch (e) { console.warn('Save failed', e); } } }
+
+  /* ---------- remote mode: apply Firestore docs into the cache ---------- */
+  const sidOf = sk => sk.replace('|', '_');
+  const skOf = id => id.replace('_', '|');
+  const idOf = doc => doc.name.split('/').pop();
+  function applySession(s, doc) {
+    const sk = skOf(idOf(doc)), f = FS.decFields(doc.fields || {});
+    const at = f.joinedAt || {};
+    const list = (Array.isArray(f.signups) ? f.signups : []).filter(x => typeof x === 'string').map(pid => ({ pid, ts: Number(at[pid]) || 0 }));
+    if (list.length) s.signups[sk] = list; else delete s.signups[sk];
+    s.meta[sk] = { early: Array.isArray(f.early) ? f.early : [], starter: f.starter || null };
+    s.versions[sk] = doc.updateTime;
+  }
+  function applyPlayer(s, doc) {
+    const id = idOf(doc), f = FS.decFields(doc.fields || {});
+    s.players[id] = { id, name: String(f.name || '?').slice(0, 16), demo: false };
+    s.ledger = s.ledger.filter(e => e.pid !== id);
+    (Array.isArray(f.ledger) ? f.ledger : []).forEach(e => {
+      if (e && typeof e.pts === 'number') s.ledger.push({ id: String(e.id || uid()), pid: id, sk: e.sk || null, type: String(e.type), pts: e.pts, ts: Number(e.ts) || 0 });
+    });
+  }
+  async function listAll(coll) {
+    let out = [], tok = '';
+    do {
+      const j = await FS.req('/' + coll + '?pageSize=300' + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''));
+      out = out.concat(j.documents || []); tok = j.nextPageToken;
+    } while (tok);
+    return out;
+  }
+  async function pullAll() {
+    const today = next7()[0];
+    const [rows, players] = await Promise.all([
+      FS.req(':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: {
+        from: [{ collectionId: 'sessions' }],
+        where: { fieldFilter: { field: { fieldPath: 'date' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: today } } } } }) }),
+      listAll('players')
+    ]);
+    const s = blank();
+    (rows || []).forEach(r => { if (r.document) applySession(s, r.document); });
+    players.forEach(d => applyPlayer(s, d));
+    const me = Auth.uid();
+    s.meId = me && s.players[me] ? me : null;
+    state = s;
+  }
+  // Re-read one session + one player before a transaction
+  async function pullOne(sk, pid) {
+    try { applySession(state, await FS.req('/sessions/' + sidOf(sk))); }
+    catch (e) { if (e.status !== 404) throw e; delete state.signups[sk]; delete state.meta[sk]; delete state.versions[sk]; }
+    try { applyPlayer(state, await FS.req('/players/' + pid)); } catch (e) { if (e.status !== 404) throw e; }
+  }
+  async function commitRemote(sk, pid) {
+    const [dk, h] = sk.split('|');
+    const list = state.signups[sk] || [], meta = state.meta[sk] || { early: [], starter: null };
+    const sess = { date: dk, hour: +h, signups: list.map(x => x.pid),
+      joinedAt: Object.fromEntries(list.map(x => [x.pid, x.ts])), early: meta.early, starter: meta.starter || null };
+    const ledger = state.ledger.filter(e => e.pid === pid).map(e => ({ id: e.id, sk: e.sk, type: e.type, pts: e.pts, ts: e.ts }));
+    const ver = state.versions[sk];
+    const writes = [
+      { update: { name: FS.docName('sessions/' + sidOf(sk)), fields: FS.encFields(sess) },
+        currentDocument: ver ? { updateTime: ver } : { exists: false } },
+      { update: { name: FS.docName('players/' + pid), fields: FS.encFields({ name: state.players[pid].name, ledger }) } }
+    ];
+    await FS.req(':commit', { method: 'POST', body: JSON.stringify({ writes }) }, true);
+  }
+
+  return {
+    async init() {
+      if (!REMOTE) { if (!loadLocal() && DEMO_MODE) seedDemo(); return; }
+      state = blank();
+      await pullAll();
+    },
+    async refresh() { if (REMOTE) await pullAll(); },
+    save: saveLocal,
+    // Run a change to one session for one player. fn mutates the cache and returns a result object.
+    async mutate(sk, pid, fn) {
+      if (!REMOTE) { const res = fn(); if (res.ok) saveLocal(); return res; }
+      for (let attempt = 0; attempt < 4; attempt++) {
+        await pullOne(sk, pid);                 // fresh data, then apply the change
+        const res = fn();
+        if (!res.ok) return res;
+        try { await commitRemote(sk, pid); await pullOne(sk, pid); return res; }
+        catch (e) {
+          const txt = JSON.stringify(e.body || '');
+          if (e.status === 409 || /FAILED_PRECONDITION|ABORTED/.test(txt)) continue;   // someone else wrote first → retry
+          await pullOne(sk, pid).catch(() => {});
+          throw e;
+        }
+      }
+      throw new Error('Too busy, please retry');
+    },
+    async saveMyName(name) {
+      if (!REMOTE) {
+        let id = state.meId;
+        if (!id || !state.players[id]) { id = 'u_' + uid(); state.meId = id; }
+        state.players[id] = { ...(state.players[id] || {}), id, name, demo: false };
+        saveLocal(); return id;
+      }
+      await Auth.token(true);
+      const id = Auth.uid();
+      await FS.req('/players/' + id + '?updateMask.fieldPaths=name', { method: 'PATCH',
+        body: JSON.stringify({ fields: FS.encFields({ name }) }) }, true);
+      if (!state.players[id]) state.players[id] = { id, name, demo: false }; else state.players[id].name = name;
+      state.meId = id; return id;
+    },
+    getLang() { const l = rawGet(LANG_KEY); return l === 'zh' ? 'zh' : 'en'; },
+    setLang(l) { rawSet(LANG_KEY, l); },
+    getMeId() { return state.meId; },
+    getPlayer(id) { return state.players[id] || null; },
+    listPlayers() { return Object.values(state.players); },
+    upsertPlayer(p) { state.players[p.id] = { ...(state.players[p.id] || {}), ...p }; },
+    getSignups(sk) { return (state.signups[sk] || []).slice(); },
+    addSignup(sk, pid) { (state.signups[sk] = state.signups[sk] || []).push({ pid, ts: Date.now() }); },
+    removeSignup(sk, pid) {
+      state.signups[sk] = (state.signups[sk] || []).filter(s => s.pid !== pid);
+      if (!state.signups[sk].length) delete state.signups[sk];
+    },
+    getMeta(sk) { const m = state.meta[sk] || {}; return { early: Array.isArray(m.early) ? m.early.slice() : [], starter: m.starter || null }; },
+    setMeta(sk, m) { state.meta[sk] = m; },
+    addLedger(e) { state.ledger.push({ id: uid(), ts: Date.now(), ...e }); },
+    ledger() { return state.ledger; },
+    resetAll() {   // local / demo only
+      const keepMe = state.meId && state.players[state.meId] ? { ...state.players[state.meId] } : null;
+      state = blank();
+      if (keepMe) { state.players[keepMe.id] = keepMe; state.meId = keepMe.id; }
+      saveLocal();
+    }
+  };
+})();
+
+/* =====================================================================
+   Game rules: signups + points (no penalties)
+   ===================================================================== */
+const Game = {
+  status(c) { return c >= 8 ? 'full' : c >= 6 ? 'on' : c >= 4 ? 'almost' : 'need'; },
+
+  // Join/workday points the player currently holds for this session (0 after a refund)
+  heldJoinPts(sk, pid) {
+    return DataStore.ledger().filter(e => e.pid === pid && e.sk === sk && ['join', 'workday', 'refund'].includes(e.type))
+      .reduce((a, e) => a + e.pts, 0);
+  },
+
+  // Pure cache mutation (no saving) — used by join() and by seedDemo()
+  _join(sk, pid) {
+    const list = DataStore.getSignups(sk);
+    if (list.some(s => s.pid === pid)) return { ok: false, dup: true };
+    DataStore.addSignup(sk, pid);
+    const count = list.length + 1, dk = sk.split('|')[0];
+    const meta = DataStore.getMeta(sk), awards = [];
+    if (this.heldJoinPts(sk, pid) <= 0) {                       // signup points, net once per game
+      awards.push(['join', 5]);
+      if (isWorkday(dk)) awards.push(['workday', 5]);
+    }
+    if (count <= 3 && meta.early.length < 3 && !meta.early.includes(pid)) { meta.early.push(pid); awards.push(['early', 3]); }
+    let started = false;
+    if (!meta.starter && count === 6) { meta.starter = pid; awards.push(['starter', 5]); started = true; }
+    DataStore.setMeta(sk, meta);
+    awards.forEach(([type, pts]) => DataStore.addLedger({ pid, sk, type, pts }));
+    return { ok: true, awards, started, total: awards.reduce((a, x) => a + x[1], 0) };
+  },
+  _leave(sk, pid) {
+    if (!DataStore.getSignups(sk).some(s => s.pid === pid)) return { ok: false };
+    const held = this.heldJoinPts(sk, pid);
+    if (held > 0) DataStore.addLedger({ pid, sk, type: 'refund', pts: -held });   // return signup points only
+    DataStore.removeSignup(sk, pid);
+    return { ok: true, refunded: held };
+  },
+  join(sk, pid) { return DataStore.mutate(sk, pid, () => this._join(sk, pid)); },
+  leave(sk, pid) { return DataStore.mutate(sk, pid, () => this._leave(sk, pid)); },
+
+  points(pid, sinceTs) {
+    return DataStore.ledger().filter(e => e.pid === pid && (!sinceTs || e.ts >= sinceTs)).reduce((a, e) => a + e.pts, 0);
+  },
+  rankIndex(pts) { let i = 0; RANK_MIN.forEach((m, k) => { if (pts >= m) i = k; }); return i; },
+  rankName(pts) { return t('ranks')[this.rankIndex(pts)]; }
+};
+
+/* Demo players — only when DEMO_MODE is true (local only, never written to Firestore) */
+function seedDemo() {
+  const demo = [['d1', 'Jack', 260], ['d2', 'Mei', 185], ['d3', 'Leo', 140], ['d4', 'Sophie', 96],
+                ['d5', 'Raj', 72], ['d6', 'Tom', 45], ['d7', 'Ava', 24], ['d8', 'Wei', 8]];
+  const longAgo = Date.now() - 14 * 864e5;
+  demo.forEach(([id, name, p]) => {
+    DataStore.upsertPlayer({ id, name, demo: true });
+    DataStore.addLedger({ pid: id, sk: null, type: 'seed', pts: p, ts: longAgo });
+  });
+  const days = next7();
+  const emptyIdx = days.findIndex((k, i) => i >= 1 && isWorkday(k));   // leave one workday empty → shows Workday Challenge
+  const wk = [[2, 4, 1], [1, 5, 3], [0, 3, 6], [3, 2, 0]]; let wi = 0;
+  days.forEach((dk, i) => {
+    const counts = i === emptyIdx ? [0, 0, 0] : !isWorkday(dk) ? [5, 8, 6] : wk[wi++ % wk.length];
+    SLOTS.forEach((h, j) => {
+      for (let k = 0; k < counts[j]; k++) Game._join(sessKey(dk, h), demo[(i * 3 + j * 2 + k) % demo.length][0]);
+    });
+  });
+  DataStore.save();
+}
+/* =====================================================================
+   Weather (Open-Meteo, no key). Never fakes data.
+   ===================================================================== */
+const Weather = {
+  status: 'loading', data: {},
+  async load() {
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=-33.78&longitude=151.11'
+      + '&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Australia%2FSydney&forecast_days=8';
+    try {
+      const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 9000);
+      const r = await fetch(url, { signal: ctrl.signal }); clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json(), h = j && j.hourly;
+      if (!h || !Array.isArray(h.time)) throw new Error('Bad payload');
+      const map = {};
+      h.time.forEach((tm, i) => { map[tm] = { temp: h.temperature_2m?.[i], rain: h.precipitation_probability?.[i], code: h.weather_code?.[i] }; });
+      this.data = map; this.status = 'ok';
+    } catch (e) { console.warn('Weather unavailable', e); this.status = 'error'; }
+    if (UI.tab === 'home') render();
+  },
+  slot(dk, h) {
+    if (this.status !== 'ok') return null;
+    const w = this.data[dk + 'T' + pad(h) + ':00'];
+    return w && typeof w.temp === 'number' ? w : null;
+  },
+  day(dk) {   // afternoon summary: avg temp, max rain chance, "worst" weather code
+    const s = SLOTS.map(h => this.slot(dk, h)).filter(Boolean);
+    if (!s.length) return null;
+    const rains = s.map(x => x.rain).filter(v => typeof v === 'number');
+    return { temp: s.reduce((a, x) => a + x.temp, 0) / s.length, rain: rains.length ? Math.max(...rains) : null,
+             code: Math.max(...s.map(x => x.code ?? 0)) };
+  },
+  icon(code) {
+    if (code == null) return '🌡️';
+    if (code === 0) return '☀️'; if (code <= 2) return '🌤️'; if (code === 3) return '☁️';
+    if (code <= 48) return '🌫️'; if (code <= 57) return '🌦️'; if (code <= 67) return '🌧️';
+    if (code <= 77) return '❄️'; if (code <= 82) return '🌧️'; if (code <= 86) return '❄️'; return '⛈️';
+  },
+  text(w) { return Math.round(w.temp) + '°C · 💧' + (w.rain == null ? '–' : w.rain + '%'); }
+};
+
+/* =====================================================================
+   Share text
+   ===================================================================== */
+const pageLink = () => location.href.split('#')[0];
+function sessionLine(dk, h) {
+  const c = DataStore.getSignups(sessKey(dk, h)).length, st = Game.status(c);
+  let s = '👥 ' + t('sh_joined', { c });
+  if (st === 'full') s += t('sh_full'); else if (st === 'on') s += t('sh_on'); else s += t('sh_need', { n: 6 - c });
+  return s;
+}
+function shareText(dk, h) {
+  const lines = ['🏀 Waterloo Park Hoops', '📅 ' + fmtDate(dk) + ' · ⏰ ' + fmtHour(h), sessionLine(dk, h)];
+  const w = Weather.slot(dk, h);
+  if (w) lines.push(Weather.icon(w.code) + ' ' + t('sh_wx', { t: Math.round(w.temp), p: w.rain == null ? '–' : w.rain }));
+  lines.push(t('sh_link') + ' ' + pageLink());
+  return lines.join('\n');
+}
+async function copyText(txt) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); return true; } } catch (e) { /* fall through */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+    const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
+  } catch (e) { return false; }
+}
+async function doShare(txt) {
+  if (await copyText(txt)) { toast(t('copied')); return; }
+  // Fallback: show the text so the user can copy by hand
+  openModal('<h3>' + esc(t('copyTitle')) + '</h3><p class="small muted">' + esc(t('copyFail')) + '</p>'
+    + '<textarea readonly id="copyBox">' + esc(txt) + '</textarea>'
+    + '<div class="acts"><button class="btn btn-orange" data-m="close" type="button">' + esc(t('close')) + '</button></div>',
+    { close: closeModal });
+  const box = document.getElementById('copyBox'); if (box) { box.focus(); box.select(); }
+}
+
+/* =====================================================================
+   Toast, modal, celebration
+   ===================================================================== */
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+let modalEl = null;
+function openModal(html, handlers) {
+  closeModal();
+  modalEl = document.createElement('div'); modalEl.className = 'modal-bg';
+  modalEl.innerHTML = '<div class="modal" role="dialog" aria-modal="true">' + html + '</div>';
+  modalEl.addEventListener('click', e => {
+    if (e.target === modalEl) return closeModal();
+    const b = e.target.closest('[data-m]'); if (b && handlers[b.dataset.m]) handlers[b.dataset.m]();
+  });
+  document.body.appendChild(modalEl);
+}
+function closeModal() { if (modalEl) { modalEl.remove(); modalEl = null; } }
+
+// Ask for nickname (first join or edit). onDone receives the player id.
+function askName(onDone) {
+  const me = DataStore.getPlayer(DataStore.getMeId());
+  openModal('<h3>' + esc(t('nameTitle')) + '</h3><p class="small muted">' + esc(t('nameHint')) + '</p>'
+    + '<input id="nameInput" maxlength="16" autocomplete="nickname" placeholder="' + esc(t('namePh')) + '" value="' + esc(me ? me.name : '') + '">'
+    + '<div class="err" id="nameErr"></div>'
+    + '<div class="acts"><button class="btn btn-ghost" data-m="cancel" type="button">' + esc(t('cancel')) + '</button>'
+    + '<button class="btn btn-orange" data-m="save" type="button">' + esc(t('save')) + '</button></div>',
+    { cancel: closeModal, save: submit });
+  const input = document.getElementById('nameInput');
+  input.focus();
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  let saving = false;
+  async function submit() {
+    if (saving) return;
+    const name = input.value.replace(/\s+/g, ' ').trim();
+    if (!name || Array.from(name).length > 16) { document.getElementById('nameErr').textContent = t('nameErr'); return; }
+    saving = true;
+    const btn = modalEl && modalEl.querySelector('[data-m=save]'); if (btn) { btn.disabled = true; btn.textContent = '…'; }
+    try {
+      const id = await DataStore.saveMyName(name);
+      closeModal();
+      if (onDone) onDone(id); else render();
+    } catch (e) {
+      console.warn(e); saving = false;
+      document.getElementById('nameErr').textContent = t('netErr');
+      if (btn) { btn.disabled = false; btn.textContent = t('save'); }
+    }
+  }
+}
+
+function celebrate() {
+  const el = document.createElement('div'); el.className = 'celebrate';
+  let conf = '';
+  const cols = ['#ff7a1a', '#b6ff3b', '#ffd447', '#ffffff', '#7ad7ff'];
+  for (let i = 0; i < 40; i++) {
+    conf += '<i class="confetti" style="left:' + (Math.random() * 100) + '%;background:' + cols[i % cols.length]
+      + ';animation-duration:' + (1.6 + Math.random() * 1.6) + 's;animation-delay:' + (Math.random() * .5) + 's"></i>';
+  }
+  el.innerHTML = conf + '<div class="box"><div class="big">🏀🔥</div><div class="t1">' + esc(t('celebrate1'))
+    + '</div><div class="t2">' + esc(t('celebrate2')) + '</div></div>';
+  el.addEventListener('click', () => el.remove());
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+/* =====================================================================
+   Actions
+   ===================================================================== */
+function actJoin(sk) {
+  const meId = DataStore.getMeId();
+  if (!meId || !DataStore.getPlayer(meId)) { askName(id => finishJoin(sk, id)); return; }
+  finishJoin(sk, meId);
+}
+// Runs an async action while showing the slot's buttons as busy (prevents double taps)
+async function withBusy(sk, fn) {
+  if (UI.busy) return;
+  UI.busy = sk; render();
+  try { await fn(); }
+  catch (e) { console.warn(e); toast(t('netErr')); }
+  finally { UI.busy = null; render(); }
+}
+function finishJoin(sk, pid) {
+  const [dk, h] = sk.split('|');
+  if (slotEnded(dk, +h)) { render(); return; }
+  withBusy(sk, async () => {
+    const res = await Game.join(sk, pid);
+    if (!res.ok) { toast(t('dup')); return; }
+    if (res.total > 0) toast(t('toastJoin', { n: res.total, why: res.awards.map(a => t('w_' + a[0])).join(' + ') }));
+    if (res.started) celebrate();
+  });
+}
+function actLeave(sk) {
+  withBusy(sk, async () => {
+    const res = await Game.leave(sk, DataStore.getMeId());
+    if (res.ok) toast(res.refunded > 0 ? t('toastLeft', { n: '-' + res.refunded }) : t('toastLeft0'));
+  });
+}
+function actReset() {
+  openModal('<h3>' + esc(t('resetTitle')) + '</h3><p class="muted">' + esc(t('resetBody')) + '</p>'
+    + '<div class="acts"><button class="btn btn-ghost" data-m="cancel" type="button">' + esc(t('cancel')) + '</button>'
+    + '<button class="btn btn-orange" data-m="ok" type="button">' + esc(t('confirm')) + '</button></div>',
+    { cancel: closeModal, ok: () => { closeModal(); DataStore.resetAll(); if (DEMO_MODE) seedDemo(); render(); toast(t('resetDone')); } });
+}
+function setLang(l) { UI.lang = l; DataStore.setLang(l); document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; render(); }
+
+/* =====================================================================
+   Views
+   ===================================================================== */
+function renderHome() {
+  const days = next7();
+  if (!days.includes(UI.day)) UI.day = days[0];
+  const meId = DataStore.getMeId();
+
+  const strip = days.map((dk, i) => {
+    const total = SLOTS.reduce((a, h) => a + DataStore.getSignups(sessKey(dk, h)).length, 0);
+    const chal = isWorkday(dk) && total === 0;
+    return '<button type="button" class="day' + (dk === UI.day ? ' sel' : '') + '" data-act="day" data-day="' + dk + '">'
+      + '<span class="dw">' + esc(i === 0 ? t('today') : t('days')[parseKey(dk).getDay()]) + '</span>'
+      + '<span class="dn">' + parseKey(dk).getDate() + '</span>'
+      + '<span class="dc">👥 ' + total + '</span>'
+      + (chal ? '<span class="chal">' + esc(t('workdayChallenge')) + '</span>' : '') + '</button>';
+  }).join('');
+
+  const dk = UI.day;
+  const dayTotal = SLOTS.reduce((a, h) => a + DataStore.getSignups(sessKey(dk, h)).length, 0);
+  const dw = Weather.day(dk);
+  const wxHtml = Weather.status === 'loading' ? '<span class="muted small">' + esc(t('weatherLoading')) + '</span>'
+    : dw ? '<span class="ic">' + Weather.icon(dw.code) + '</span><span>' + esc(t('afternoon')) + ' ' + Weather.text(dw) + '</span>'
+    : '<span class="muted small">' + esc(t('weatherNA')) + '</span>';
+
+  const cards = SLOTS.map(h => {
+    const sk = sessKey(dk, h), list = DataStore.getSignups(sk), c = list.length;
+    const st = Game.status(c), ended = slotEnded(dk, h), meta = DataStore.getMeta(sk);
+    const iAmIn = !!meId && list.some(s => s.pid === meId);
+    const shown = list.slice(0, 10);
+    const avs = c ? shown.map(s => avatar(DataStore.getPlayer(s.pid), s.pid === meId ? 'me' : '', meta.early.includes(s.pid) ? '🐦' : '')).join('')
+      + (c > 10 ? '<span class="av more">+' + (c - 10) + '</span>' : '')
+      : '<span class="nobody">' + esc(t('nobody')) + '</span>';
+    const hint = st === 'full' ? t('hint_full') : st === 'on' ? t('hint_on', { n: 8 - c }) : t('hint_need', { n: 6 - c });
+    const w = Weather.slot(dk, h);
+    const busy = UI.busy === sk;
+    const mainBtn = busy ? '<button type="button" class="btn btn-ghost main" disabled>…</button>'
+      : ended
+      ? '<button type="button" class="btn btn-ghost main" disabled>' + esc(t('ended')) + '</button>'
+      : iAmIn ? '<button type="button" class="btn btn-leave main" data-act="leave"' + (UI.busy ? ' disabled' : '') + ' data-sk="' + sk + '">' + esc(t('leave')) + '</button>'
+              : '<button type="button" class="btn btn-orange main" data-act="join"' + (UI.busy ? ' disabled' : '') + ' data-sk="' + sk + '">🏀 ' + esc(t('join')) + '</button>';
+    return '<section class="slot ' + st + '">'
+      + '<div class="slot-top"><div class="time">' + esc(fmtRange(h)) + (iAmIn ? '<span class="youin">' + esc(t('youIn')) + '</span>' : '') + '</div>'
+      + '<span class="tag ' + (ended ? 'ended' : st) + '">' + esc(ended ? t('ended') : t('st_' + st)) + '</span></div>'
+      + '<div class="count"><b>' + c + '</b> <span class="of">/ ' + CAP + '</span> ' + esc(t('joined')) + '</div>'
+      + '<div class="bar"><i style="width:' + Math.min(100, c / CAP * 100) + '%"></i></div>'
+      + (w ? '<div class="slotwx">' + Weather.icon(w.code) + ' ' + Weather.text(w) + '</div>' : '')
+      + (ended ? '' : '<div class="hint">' + esc(hint) + '</div>')
+      + '<div class="avatars">' + avs + '</div>'
+      + '<div class="actions">' + mainBtn
+      + '<button type="button" class="btn btn-ghost" data-act="share" data-sk="' + sk + '">📤 ' + esc(t('share')) + '</button></div>'
+      + '</section>';
+  }).join('');
+
+  return '<div class="strip" id="strip">' + strip + '</div>'
+    + '<div class="daybar"><div class="daytitle">' + esc(fmtDate(dk)) + '</div><div class="wx">' + wxHtml + '</div></div>'
+    + (isWorkday(dk) && dayTotal === 0 ? '<div class="banner">' + esc(t('challengeBanner')) + '</div>' : '')
+    + cards
+    + '<p class="foot">' + esc(modeNote()) + '</p>';
+}
+
+function renderBoard() {
+  const meId = DataStore.getMeId(), since = UI.boardTab === 'week' ? weekStartTs() : 0;
+  const rows = DataStore.listPlayers()
+    .map(p => ({ p, pts: Game.points(p.id, since), all: Game.points(p.id) }))
+    .filter(r => r.pts > 0 || r.p.id === meId)
+    .sort((a, b) => b.pts - a.pts || a.p.name.localeCompare(b.p.name));
+  const list = rows.length && rows.some(r => r.pts > 0)
+    ? '<ol class="lb">' + rows.map((r, i) => {
+        const me = r.p.id === meId;
+        return '<li class="' + (i < 3 && r.pts > 0 ? 'r' + (i + 1) : '') + (me ? ' me' : '') + '">'
+          + '<span class="rk">' + (i + 1) + '</span>' + avatar(r.p, me ? 'me' : '')
+          + '<div class="grow"><div class="nm">' + esc(r.p.name) + (me ? '<span class="youtag">' + esc(t('you')) + '</span>' : '') + '</div>'
+          + '<div class="sub">' + esc(Game.rankName(r.all)) + '</div></div>'
+          + '<div class="pts">' + r.pts + '<small>' + esc(t('pts')) + '</small></div></li>';
+      }).join('') + '</ol>'
+    : '<div class="card muted">' + esc(t('emptyWeek')) + '</div>';
+  return '<div class="h2">🏆 ' + esc(t('boardTitle')) + '</div>'
+    + '<div class="tabs"><button type="button" class="' + (UI.boardTab === 'week' ? 'sel' : '') + '" data-act="btab" data-v="week">' + esc(t('tabWeek')) + '</button>'
+    + '<button type="button" class="' + (UI.boardTab === 'all' ? 'sel' : '') + '" data-act="btab" data-v="all">' + esc(t('tabAll')) + '</button></div>'
+    + list
+    + '<div class="card"><b>' + esc(t('rulesTitle')) + '</b><ul class="rules small">' + t('rules').map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>'
+    + '<div class="small muted">' + t('ranks').map((n, i) => esc(n) + ' ' + RANK_MIN[i]).join(' → ') + '</div></div>';
+}
+
+function renderMe() {
+  const meId = DataStore.getMeId(), me = meId && DataStore.getPlayer(meId);
+  const settings = '<div class="card"><b>⚙️ ' + esc(t('settings')) + '</b>'
+    + '<div class="small muted" style="margin:10px 0 6px">' + esc(t('language')) + '</div>'
+    + '<div class="seg"><button type="button" class="' + (UI.lang === 'en' ? 'sel' : '') + '" data-act="lang" data-v="en">English</button>'
+    + '<button type="button" class="' + (UI.lang === 'zh' ? 'sel' : '') + '" data-act="lang" data-v="zh">中文</button></div>'
+    + (DEMO_MODE ? '<button type="button" class="btn btn-ghost btn-block" style="margin-top:12px" data-act="reset">🔄 ' + esc(t('reset')) + '</button>' : '')
+    + '<p class="small muted">' + esc(modeNote()) + '</p></div>';
+
+  if (!me) {
+    return '<div class="card" style="text-align:center"><div style="font-size:48px">🏀</div><p>' + esc(t('noName')) + '</p>'
+      + '<button type="button" class="btn btn-orange btn-block" data-act="name">' + esc(t('setName')) + '</button></div>' + settings;
+  }
+  const pts = Game.points(meId), ri = Game.rankIndex(pts);
+  const next = ri < RANK_MIN.length - 1 ? RANK_MIN[ri + 1] : null;
+  const pct = next == null ? 100 : Math.max(0, Math.min(100, (pts - RANK_MIN[ri]) / (next - RANK_MIN[ri]) * 100));
+  // Games I'm currently counted in (join points held), from my own points history
+  const myKeys = [...new Set(DataStore.ledger().filter(e => e.pid === meId && e.sk).map(e => e.sk))]
+    .filter(k => Game.heldJoinPts(k, meId) > 0);
+  const wdCount = myKeys.filter(k => isWorkday(k.split('|')[0])).length;
+  const hist = DataStore.ledger().filter(e => e.pid === meId).slice(-10).reverse();
+  const histHtml = hist.length ? '<ul class="hist">' + hist.map(e =>
+      '<li><div><div class="why">' + esc(t('r_' + e.type, { s: fmtSess(e.sk) })) + '</div><div class="when">' + esc(fmtTs(e.ts)) + '</div></div>'
+      + '<div class="p ' + (e.pts >= 0 ? 'pos' : 'neg') + '">' + (e.pts >= 0 ? '+' : '') + e.pts + '</div></li>').join('') + '</ul>'
+    : '<p class="muted">' + esc(t('noRecent')) + '</p>';
+
+  return '<div class="card"><div class="mehead">' + avatar(me, 'me')
+    + '<div class="grow"><div class="mename">' + esc(me.name) + '</div><span class="rankpill">' + esc(t('ranks')[ri]) + '</span></div>'
+    + '<button type="button" class="btn btn-ghost" style="min-height:44px;font-size:15px" data-act="name">✏️ ' + esc(t('edit')) + '</button></div>'
+    + '<div class="bigpts">' + pts + '<small>' + esc(t('pts')) + '</small></div>'
+    + '<div class="bar"><i style="width:' + pct + '%"></i></div>'
+    + '<div class="small muted">' + esc(next == null ? t('maxRank') : t('toNext', { n: next - pts, rank: t('ranks')[ri + 1] })) + '</div></div>'
+    + '<div class="stats"><div class="stat"><b>' + myKeys.length + '</b><span>' + esc(t('games')) + '</span></div>'
+    + '<div class="stat"><b>' + wdCount + '</b><span>' + esc(t('workdays')) + '</span></div>'
+    + '<div class="stat"><b>' + Game.points(meId, weekStartTs()) + '</b><span>' + esc(t('weekPts')) + '</span></div></div>'
+    + '<div class="card"><b>🧾 ' + esc(t('recent')) + '</b>' + histHtml + '</div>'
+    + settings;
+}
+
+function render() {
+  const view = document.getElementById('view');
+  const oldStrip = document.getElementById('strip'), scrollX = oldStrip ? oldStrip.scrollLeft : null;
+  view.innerHTML = !UI.ready
+    ? (UI.loadError
+        ? '<div class="card" style="text-align:center;margin-top:30px"><p>' + esc(t('loadErr')) + '</p><button type="button" class="btn btn-orange btn-block" data-act="retry">' + esc(t('retry')) + '</button></div>'
+        : '<div class="card muted" style="text-align:center;margin-top:30px">🏀 ' + esc(t('loading')) + '</div>')
+    : UI.tab === 'board' ? renderBoard() : UI.tab === 'me' ? renderMe() : renderHome();
+  // Static texts
+  document.getElementById('subtitle').textContent = t('subtitle');
+  document.getElementById('langBtn').textContent = t('langBtn');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('sel', b.dataset.tab === UI.tab));
+  const strip = document.getElementById('strip');
+  if (strip && scrollX != null) strip.scrollLeft = scrollX;
+}
+
+/* =====================================================================
+   Event wiring (delegated)
+   ===================================================================== */
+document.getElementById('view').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act;
+  if (a === 'day') { UI.day = b.dataset.day; render(); }
+  else if (a === 'join') actJoin(b.dataset.sk);
+  else if (a === 'leave') actLeave(b.dataset.sk);
+  else if (a === 'share') { const [dk, h] = b.dataset.sk.split('|'); doShare(shareText(dk, +h)); }
+  else if (a === 'btab') { UI.boardTab = b.dataset.v; render(); }
+  else if (a === 'lang') setLang(b.dataset.v);
+  else if (a === 'name') askName(null);
+  else if (a === 'reset') actReset();
+  else if (a === 'retry') boot();
+});
+document.querySelectorAll('nav.bottom button').forEach(b => b.addEventListener('click', () => {
+  UI.tab = b.dataset.tab; render(); window.scrollTo(0, 0);
+}));
+document.getElementById('langBtn').addEventListener('click', () => setLang(UI.lang === 'en' ? 'zh' : 'en'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* =====================================================================
+   Boot
+   ===================================================================== */
+UI.lang = DataStore.getLang();
+document.documentElement.lang = UI.lang === 'zh' ? 'zh-CN' : 'en';
+async function boot() {
+  UI.ready = false; UI.loadError = false; render();
+  try { await DataStore.init(); UI.ready = true; }
+  catch (e) { console.warn('Load failed', e); UI.loadError = true; }
+  render();
+}
+// Pull other people's signups (shared mode) and keep "Ended" states current
+async function tick() {
+  if (document.hidden || modalEl || UI.busy || !UI.ready) return;
+  try { await DataStore.refresh(); } catch (e) { console.warn('Refresh failed', e); }
+  if (!modalEl && !UI.busy) render();
+}
+boot();
+Weather.load();
+setInterval(tick, REMOTE ? 45000 : 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+</script>
+</body>
+</html>

@@ -213,7 +213,8 @@ nav.bottom button.sel{color:var(--orange)}
 const DEMO_MODE = false;
 const FIREBASE = {
   apiKey: 'AIzaSyCSB9jZ8QqW2T2CIz0qG2Wy31ZOEFhE_PY',      // Firebase console → Project settings → Your apps → Web app → apiKey
-  projectId: 'bball-51e22'    // e.g. 'waterloo-hoops'
+  projectId: 'bball-51e22',   // e.g. 'waterloo-hoops'
+  databaseId: '(default)'     // Firestore database ID shown at the top of the Firestore page
 };
 const REMOTE = !DEMO_MODE && !!(FIREBASE.apiKey && FIREBASE.projectId);
 
@@ -375,8 +376,8 @@ function avatar(p, extraCls, badge) {
    Firestore REST helpers (no SDK, no CDN). Only used when REMOTE is true.
    ===================================================================== */
 const FS = {
-  base() { return 'https://firestore.googleapis.com/v1/projects/' + FIREBASE.projectId + '/databases/(default)/documents'; },
-  docName(path) { return 'projects/' + FIREBASE.projectId + '/databases/(default)/documents/' + path; },
+  base() { return 'https://firestore.googleapis.com/v1/projects/' + FIREBASE.projectId + '/databases/' + encodeURIComponent(FIREBASE.databaseId || '(default)') + '/documents'; },
+  docName(path) { return 'projects/' + FIREBASE.projectId + '/databases/' + (FIREBASE.databaseId || '(default)') + '/documents/' + path; },
   enc(v) {
     if (v === null || v === undefined) return { nullValue: null };
     if (Array.isArray(v)) return { arrayValue: { values: v.map(FS.enc) } };
